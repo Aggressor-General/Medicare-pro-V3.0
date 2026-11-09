@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- Content-Security-Policy: only our own scripts run. build.sh swaps the API address for production. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000">
+  <meta name="referrer" content="no-referrer">
+  <title>MediCare Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="auth" class="auth-wrap" hidden></div>
+<div class="app" id="app" hidden>
+  <aside>
+    <div class="brand"><div class="logo">M</div><div><b>MediCare Pro</b><small>Health Management</small></div></div>
+    <nav id="nav"></nav>
+    <div class="side-note">Clinical decision support is for qualified staff only.<br>It does not diagnose or prescribe.</div>
+  </aside>
+  <main>
+    <header>
+      <div><span class="eyebrow">MEDICARE PRO</span><h1 id="title">Dashboard</h1></div>
+      <div class="userbox"><div><b id="uname"></b><span class="badge" id="urole"></span></div><button class="btn secondary" id="logout">Sign out</button></div>
+    </header>
+    <div id="content"></div>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

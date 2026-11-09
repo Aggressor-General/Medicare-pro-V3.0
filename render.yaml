@@ -1,0 +1,62 @@
+# Render Blueprint: PostgreSQL + API + static front-end.
+# Dashboard -> New -> Blueprint -> pick this repo. Secrets (SECRET_KEY, FIELD_ENCRYPTION_KEY,
+# SETUP_KEY) are generated for you; BACK UP FIELD_ENCRYPTION_KEY from the service's Environment tab.
+# After the first deploy set the two values marked "sync: false" (each service needs the other's URL).
+#
+# IMPORTANT: the "free" plans below are for TESTING with fake data only (free web services sleep;
+# free databases are limited and not meant to hold real patient records). For real data use paid
+# plans, backups, and a hosting agreement that fits your legal obligations.
+databases:
+  - name: medicare-pro-db
+    plan: free
+    databaseName: medicare
+    user: medicare
+
+services:
+  - type: web
+    name: medicare-pro-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medicare-pro-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FIELD_ENCRYPTION_KEY
+        generateValue: true
+      - key: SETUP_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS        # e.g. https://medicare-pro-web.onrender.com
+        sync: false
+
+  - type: web
+    name: medicare-pro-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: sh build.sh
+    staticPublishPath: dist
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+    envVars:
+      - key: API_BASE_URL           # e.g. https://medicare-pro-api.onrender.com
+        sync: false
